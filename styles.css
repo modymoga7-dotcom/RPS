@@ -1,0 +1,129 @@
+:root {
+  --ivory: #f8f5ec; --cream: #f1ebdd; --gold: #b69a50; --gold-dark: #806a32;
+  --ink: #25231e; --muted: #716b5f; --card: #fffcf5; --line: #e5ddca;
+  --shadow: 0 10px 30px rgba(80, 66, 30, 0.08);
+  --serif: "Cormorant Garamond", Georgia, serif;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--ivory);
+}
+*, *::before, *::after { box-sizing: inherit; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; padding: 2.5rem 1rem;
+  color: var(--ink); font: 300 1rem/1.5 Jost, "Century Gothic", sans-serif;
+  /* diamond lattice with a small star in each tile */
+  background: var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23b69a50'%3E%3Cpath d='M36 0 72 36 36 72 0 36Z' stroke-opacity='.13'/%3E%3Cpath d='M36 30q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6Z' stroke-opacity='.25'/%3E%3C/svg%3E");
+}
+.game { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.75rem; }
+h1, h2, .score dd, .what, .timer span { font-family: var(--serif); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+
+header { text-align: center; }
+h1 { margin: 0; font-size: clamp(1.9rem, 6.5vw, 3.2rem); line-height: 1.15; letter-spacing: 0.08em; text-transform: uppercase; }
+header p { margin: 0.25rem 0 0; color: var(--muted); letter-spacing: 0.08em; }
+.rule { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 0.9rem auto; max-width: 16rem; color: var(--gold); }
+.rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); opacity: 0.6; }
+header .round-badge { display: inline-block; padding: 0.15rem 1.25rem; border: 1px solid var(--gold); color: var(--gold-dark); }
+
+/* A card with a thin inner gold frame */
+.panel, .score { background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); }
+.panel { padding: 2.25rem 1.5rem; outline: 1px solid var(--line); outline-offset: -8px; }
+
+.scoreboard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr) minmax(0, 1fr); gap: 0.75rem; margin: 0; }
+.score { padding: 1rem 0.5rem; text-align: center; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.4s, background-color 0.4s, box-shadow 0.4s; }
+.score dt { overflow-wrap: anywhere; }
+.score small { display: block; color: var(--muted); font-size: 0.8rem; }
+.score dd { margin: 0; font-size: 2.8rem; line-height: 1.2; color: var(--gold-dark); }
+.score.draws { background: var(--cream); }
+.score.active { background: var(--cream); border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), var(--shadow); }
+.score.active small::after { content: " · playing"; color: var(--gold-dark); }
+
+.screen { text-align: center; animation: enter 0.45s ease-out; }
+.screen h2 { margin: 0 0 1rem; font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.2; overflow-wrap: anywhere; }
+.screen h2:focus { outline: none; }
+.round, .hint, #pass-note { margin: 0 0 0.75rem; color: var(--muted); }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; text-align: left; }
+.names label { min-width: 0; }
+input { display: block; width: 100%; margin-top: 0.3rem; padding: 0.75rem; font: inherit; color: var(--ink); background: var(--ivory); border: 1px solid var(--line); border-radius: 4px; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { width: 100%; margin-bottom: 1rem; color: var(--muted); }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+button { font: inherit; font-weight: 500; color: var(--ink); cursor: pointer; border: 1px solid var(--gold); border-radius: 4px; transition: transform 0.25s, background-color 0.25s, box-shadow 0.25s, opacity 0.25s; }
+button:active:not(:disabled) { transform: scale(0.97); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 3px; }
+.choice { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.5rem 0.25rem 1rem; background: var(--card); border-color: var(--line); letter-spacing: 0.08em; }
+.icon { width: 4rem; height: 4rem; fill: none; stroke: var(--gold-dark); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.choice:disabled { opacity: 0.4; cursor: default; }
+.choice.selected { opacity: 1; background: var(--cream); border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); animation: chosen 0.35s ease-out; }
+.action, .reset { min-height: 3.25rem; width: 100%; max-width: 20rem; padding: 0.75rem 1.5rem; letter-spacing: 0.1em; text-transform: uppercase; overflow-wrap: anywhere; }
+.action { margin-top: 1.25rem; background: var(--gold); }
+.action:disabled { opacity: 0.45; cursor: wait; }
+.reset { align-self: center; background: var(--card); }
+/* Hover only for real pointers, so touch screens never keep a choice highlighted. */
+@media (hover: hover) {
+  button:hover:not(:disabled) { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .choice:hover:not(:disabled) { border-color: var(--gold); background: var(--cream); }
+  .action:hover:not(:disabled) { background: #c4aa63; }
+  .reset:hover { background: var(--cream); }
+}
+
+/* The ring drains with --left (1 = full, 0 = out of time). */
+.timer { --left: 1; --ring: var(--gold); width: 10rem; height: 10rem; margin: 0 auto 1.25rem; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--ring) calc(var(--left) * 1turn), var(--line) 0); color: var(--gold-dark); }
+.timer span { width: 9.4rem; height: 9.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: inset 0 0 0 6px var(--card), inset 0 0 0 7px var(--line); font-size: 4.5rem; }
+.timer.urgent { --ring: #94502f; color: #94502f; }
+.timer.urgent span { animation: breathe 1s ease-in-out infinite; }
+
+.pass { padding-top: 3.5rem; padding-bottom: 3.5rem; background: var(--cream); border-color: var(--gold); outline-color: var(--gold); }
+.finished { margin: 0; color: var(--gold-dark); letter-spacing: 0.12em; text-transform: uppercase; overflow-wrap: anywhere; }
+#pass-title, .outcome { text-transform: uppercase; letter-spacing: 0.05em; }
+
+.picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.pick { padding: 1.25rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; animation: reveal 0.6s ease-out both; }
+.pick span { display: block; }
+.pick .icon { margin: 0.75rem auto; width: 5rem; height: 5rem; }
+.pick .what { font-size: 1.5rem; }
+.pick.win { background: var(--cream); border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
+.pick.lose { opacity: 0.65; animation-name: reveal-dim; }
+.pick.draw { border-color: var(--gold); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@keyframes enter { from { opacity: 0; } }
+@keyframes chosen { 50% { transform: scale(1.06); } }
+@keyframes breathe { 50% { opacity: 0.55; } }
+@keyframes reveal { from { opacity: 0; transform: rotateY(90deg); } }
+@keyframes reveal-dim { from { opacity: 0; transform: rotateY(90deg); } to { opacity: 0.65; } }
+
+@media (max-width: 30rem) {
+  body { padding: 1.25rem 0.75rem; }
+  .game { gap: 1rem; }
+  .panel { padding: 1.5rem 1rem; }
+  .rule { margin: 0.4rem auto; }
+  .score dd { font-size: 2.2rem; }
+  .names { grid-template-columns: 1fr; }
+  .timer { width: 8rem; height: 8rem; }
+  .timer span { width: 7.5rem; height: 7.5rem; font-size: 3.5rem; }
+  .icon { width: 3rem; height: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Game mode settings and match announcement (uses the existing colors and controls) */
+.mode { margin-bottom: 1rem; }
+.mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.mode-options label { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 0.5rem; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+.mode-options label:has(:checked) { background: var(--cream); border-color: var(--gold); }
+.mode-options input { width: auto; margin: 0; accent-color: var(--gold-dark); }
+.target { margin-top: 0.75rem; }
+.target:disabled { opacity: 0.45; }
+.target input { max-width: 8rem; margin: 0.3rem auto 0.75rem; text-align: center; }
+.suggestions { display: flex; justify-content: center; gap: 0.5rem; }
+.suggestions button { min-width: 3rem; min-height: 2.75rem; background: var(--card); }
+.suggestions button:disabled { cursor: default; }
+#match { margin-top: 1.25rem; }
+
+/* NEW: fade the Player 2 name box when the Computer is playing */
+#name-2:disabled { opacity: 0.45; }

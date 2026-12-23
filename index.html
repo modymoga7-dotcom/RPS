@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">  
+<title>Rock, Paper, Scissors</title>
+<meta name="claude:search" content="A Rock, Paper, Scissors game against a friend on one shared device or against the computer. Players enter names, take 30-second turns, then reveal both moves and follow a scoreboard with wins and draws. Ivory and champagne gold design with a circular countdown; a hand game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-rock" viewBox="0 0 64 64"><path d="M8 44 15 24 30 11l17 5 10 20-8 16-28 2ZM15 24l15 8 17-16M30 32l-8 22M30 32l19 20"/></symbol>
+  <symbol id="i-paper" viewBox="0 0 64 64"><path d="M15 7h25l11 11v39H15ZM40 7v11h11M23 29h20M23 37h20M23 45h13"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 64 64"><circle cx="17" cy="47" r="8"/><circle cx="47" cy="47" r="8"/><path d="M22 41 46 8M42 41 18 8"/></symbol>
+  <symbol id="i-missed" viewBox="0 0 64 64"><path d="M18 8h28M18 56h28M21 8c0 14 11 18 11 24S21 42 21 56M43 8c0 14-11 18-11 24s11 10 11 24"/></symbol>
+</svg>
+<main class="game">
+  <header>
+    <h1>Rock, Paper, Scissors</h1>
+    <p>A duel of quiet intentions</p>
+    <div class="rule" aria-hidden="true"><span>✦</span></div>
+    <p class="round-badge">Round <span id="round-num">1</span></p>
+  </header>
+ 
+  <section aria-labelledby="score-heading">
+    <h2 id="score-heading" class="sr-only">Scoreboard</h2>
+    <dl class="scoreboard">
+      <div class="score" id="card-1"><dt><small>Player 1</small><span id="label-1">Player 1</span></dt><dd id="score-1">0</dd></div>
+      <div class="score draws"><dt>Draws</dt><dd id="draw-score">0</dd></div>
+      <div class="score" id="card-2"><dt><small>Player 2</small><span id="label-2">Player 2</span></dt><dd id="score-2">0</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel screen" id="screen-setup">
+    <h2 tabindex="-1">Who’s playing?</h2>
+    <!-- NEW: choose the opponent. Reuses the game mode styles. -->
+    <fieldset class="mode">
+      <legend>Opponent</legend>
+      <div class="mode-options">
+        <label><input type="radio" name="opponent" value="player" checked autocomplete="off">Player vs. Player</label>
+        <label><input type="radio" name="opponent" value="computer" autocomplete="off">Player vs. Computer</label>
+      </div>
+    </fieldset>
+    <div class="names">
+      <label>Player 1 name<input id="name-1" type="text" maxlength="16" placeholder="Player 1" autocomplete="off"></label>
+      <label>Player 2 name<input id="name-2" type="text" maxlength="16" placeholder="Player 2" autocomplete="off"></label>
+    </div>
+    <fieldset class="mode">
+      <legend>Game mode</legend>
+      <div class="mode-options">
+        <label><input type="radio" name="mode" value="endless" checked autocomplete="off">Endless</label>
+        <label><input type="radio" name="mode" value="target" autocomplete="off">Target wins</label>
+      </div>
+      <fieldset class="target" id="target-settings" disabled>
+        <label for="target">Wins needed to take the match</label>
+        <input id="target" type="number" min="1" step="1" value="3" inputmode="numeric" autocomplete="off">
+        <div class="suggestions" role="group" aria-label="Suggested targets">
+          <button type="button">3</button><button type="button">5</button><button type="button">7</button><button type="button">10</button>
+        </div>
+      </fieldset>
+      <p class="hint" id="target-error" role="alert" hidden>Enter a whole number of 1 or more.</p>
+    </fieldset>
+    <p class="hint" id="timer-hint">Each turn lasts 30 seconds. If one player runs out of time, the other wins the round. If both do, nobody scores.</p>
+    <button type="button" class="action" id="start">Start game</button>
+  </section>
+
+  <section class="panel screen" id="screen-turn" hidden>
+    <p class="round" id="turn-round"></p>
+    <h2 id="turn-title" tabindex="-1"></h2>
+    <div class="timer" id="timer" role="timer" aria-label="Seconds left"><span id="seconds">30</span></div>
+    <fieldset>
+      <legend id="choose-legend">Choose your move. Keep the screen to yourself.</legend>
+      <div class="choices">
+        <button type="button" class="choice" data-choice="rock"><svg class="icon" aria-hidden="true"><use href="#i-rock"/></svg>Rock</button>
+        <button type="button" class="choice" data-choice="paper"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</button>
+        <button type="button" class="choice" data-choice="scissors"><svg class="icon" aria-hidden="true"><use href="#i-scissors"/></svg>Scissors</button>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="panel screen pass" id="screen-pass" hidden>
+    <p class="finished" id="pass-finished"></p>
+    <div class="rule" aria-hidden="true"><span>◆</span></div>
+    <h2 id="pass-title" tabindex="-1"></h2>
+    <p id="pass-note" role="status"></p>
+    <button type="button" class="action" id="ready"></button>
+  </section>
+
+  <section class="panel screen" id="screen-result" hidden>
+    <p class="round" id="result-round"></p>
+    <h2 class="outcome" id="outcome" tabindex="-1"></h2>
+    <div class="picks">
+      <div class="pick" id="pick-1"><span class="who" id="who-1"></span><svg class="icon" aria-hidden="true"><use id="icon-1"/></svg><span class="what" id="choice-1"></span></div>
+      <div class="pick" id="pick-2"><span class="who" id="who-2"></span><svg class="icon" aria-hidden="true"><use id="icon-2"/></svg><span class="what" id="choice-2"></span></div>
+    </div>
+    <button type="button" class="action" id="next">Start next round</button>
+    <div id="match" hidden>
+      <div class="rule" aria-hidden="true"><span>◆</span></div>
+      <h2 id="match-title" tabindex="-1"></h2>
+      <p class="finished" id="match-score"></p>
+      <p class="round" id="match-target"></p>
+      <button type="button" class="action" id="play-again">Play again</button>
+    </div>
+  </section>
+
+  <button type="button" class="reset" id="reset">Reset game</button>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
